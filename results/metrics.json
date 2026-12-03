@@ -1,0 +1,315 @@
+{
+  "dataset": {
+    "raw_matches": 23270,
+    "walkovers_removed": 160,
+    "played_matches": 23110,
+    "seasons": [
+      2018,
+      2019,
+      2020,
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "unique_players": 1080
+  },
+  "splits": {
+    "warmup_2018": 2883,
+    "train_2019_2023": 12814,
+    "val_2024": 3054,
+    "test_2025_2026": 4359
+  },
+  "eda": {
+    "surface_summary": {
+      "Hard": {
+        "matches": 12064,
+        "higher_rank_win_rate": 0.6403
+      },
+      "Clay": {
+        "matches": 6219,
+        "higher_rank_win_rate": 0.6282
+      },
+      "Grass": {
+        "matches": 1902,
+        "higher_rank_win_rate": 0.6451
+      }
+    },
+    "tier_summary": {
+      "Grand Slam (Bo5)": {
+        "matches": 3661,
+        "higher_rank_win_rate": 0.6982
+      },
+      "Masters 1000": {
+        "matches": 4323,
+        "higher_rank_win_rate": 0.628
+      },
+      "ATP 250/500": {
+        "matches": 10555,
+        "higher_rank_win_rate": 0.6161
+      }
+    }
+  },
+  "best_model": "Logistic Regression",
+  "models": {
+    "Baseline: ATP Rank": {
+      "type": "Heuristic Baseline",
+      "val": {
+        "accuracy": 0.6398,
+        "roc_auc": 0.6932,
+        "log_loss": 0.6463,
+        "brier_score": 0.226
+      },
+      "test": {
+        "accuracy": 0.6398,
+        "roc_auc": 0.697,
+        "log_loss": 0.6455,
+        "brier_score": 0.2249
+      }
+    },
+    "Baseline: Pure Elo": {
+      "type": "Rating Baseline",
+      "val": {
+        "accuracy": 0.6408,
+        "roc_auc": 0.7025,
+        "log_loss": 0.6237,
+        "brier_score": 0.2181
+      },
+      "test": {
+        "accuracy": 0.6394,
+        "roc_auc": 0.6968,
+        "log_loss": 0.6317,
+        "brier_score": 0.2209
+      }
+    },
+    "Logistic Regression": {
+      "type": "Linear (C=0.01)",
+      "val": {
+        "accuracy": 0.6578,
+        "roc_auc": 0.7267,
+        "log_loss": 0.6061,
+        "brier_score": 0.2103
+      },
+      "test": {
+        "accuracy": 0.6557,
+        "roc_auc": 0.7187,
+        "log_loss": 0.6136,
+        "brier_score": 0.2134
+      }
+    },
+    "Random Forest": {
+      "type": "Bagged Trees (depth=8)",
+      "val": {
+        "accuracy": 0.6555,
+        "roc_auc": 0.7241,
+        "log_loss": 0.6086,
+        "brier_score": 0.2113
+      },
+      "test": {
+        "accuracy": 0.6497,
+        "roc_auc": 0.7138,
+        "log_loss": 0.6174,
+        "brier_score": 0.2149
+      }
+    },
+    "HistGradientBoosting": {
+      "type": "Gradient Boosting (depth=3)",
+      "val": {
+        "accuracy": 0.6568,
+        "roc_auc": 0.726,
+        "log_loss": 0.6082,
+        "brier_score": 0.2107
+      },
+      "test": {
+        "accuracy": 0.6557,
+        "roc_auc": 0.7156,
+        "log_loss": 0.6168,
+        "brier_score": 0.2145
+      }
+    },
+    "MLP Neural Net": {
+      "type": "Neural Network (64-32)",
+      "val": {
+        "accuracy": 0.6555,
+        "roc_auc": 0.7238,
+        "log_loss": 0.6088,
+        "brier_score": 0.2117
+      },
+      "test": {
+        "accuracy": 0.6483,
+        "roc_auc": 0.7173,
+        "log_loss": 0.6159,
+        "brier_score": 0.2143
+      }
+    }
+  },
+  "top_features": [
+    {
+      "feature": "log_pts_diff",
+      "label": "Log ATP Points Diff",
+      "importance": 0.0338
+    },
+    {
+      "feature": "surf_elo_diff",
+      "label": "Surface Elo Diff",
+      "importance": 0.01124
+    },
+    {
+      "feature": "wr_25_diff",
+      "label": "Last-25 Form Diff",
+      "importance": 0.00912
+    },
+    {
+      "feature": "age_diff",
+      "label": "Age Diff",
+      "importance": 0.00726
+    },
+    {
+      "feature": "ret_won_diff",
+      "label": "Return Points Won % Diff",
+      "importance": 0.00581
+    },
+    {
+      "feature": "blended_elo_diff",
+      "label": "Blended Elo Diff",
+      "importance": 0.00579
+    },
+    {
+      "feature": "log_rank_diff",
+      "label": "Log ATP Rank Diff",
+      "importance": 0.00323
+    },
+    {
+      "feature": "elo_diff",
+      "label": "Overall Elo Diff",
+      "importance": 0.00313
+    },
+    {
+      "feature": "tourney_load_diff",
+      "label": "Current Tourney Load Diff",
+      "importance": 0.0015
+    },
+    {
+      "feature": "recent_21d_load_diff",
+      "label": "21-Day Match Load Diff",
+      "importance": 0.001
+    }
+  ],
+  "surface_test_breakdown": {
+    "Hard": {
+      "matches": 2572,
+      "elo_acc": 0.6388,
+      "model_acc": 0.6614
+    },
+    "Clay": {
+      "matches": 1489,
+      "elo_acc": 0.6326,
+      "model_acc": 0.6467
+    },
+    "Grass": {
+      "matches": 298,
+      "elo_acc": 0.6779,
+      "model_acc": 0.651
+    }
+  },
+  "format_test_breakdown": {
+    "Best-of-3": {
+      "matches": 3593,
+      "elo_acc": 0.6257,
+      "model_acc": 0.6418
+    },
+    "Best-of-5": {
+      "matches": 766,
+      "elo_acc": 0.7037,
+      "model_acc": 0.7206
+    }
+  },
+  "grand_slam_final_cases": [
+    {
+      "date": "20250113",
+      "tournament": "Australian Open",
+      "surface": "Hard",
+      "round": "F",
+      "winner": "Jannik Sinner",
+      "loser": "Alexander Zverev",
+      "winner_rank": 1,
+      "loser_rank": 2,
+      "score": "6-3 7-6(4) 6-3",
+      "predicted_winner": "Jannik Sinner",
+      "predicted_prob": 0.6966,
+      "correct": true
+    },
+    {
+      "date": "20250526",
+      "tournament": "Roland Garros",
+      "surface": "Clay",
+      "round": "F",
+      "winner": "Carlos Alcaraz",
+      "loser": "Jannik Sinner",
+      "winner_rank": 2,
+      "loser_rank": 1,
+      "score": "4-6 6-7(4) 6-4 7-6(3) 7-6(2)",
+      "predicted_winner": "Carlos Alcaraz",
+      "predicted_prob": 0.5002,
+      "correct": true
+    },
+    {
+      "date": "20250630",
+      "tournament": "Wimbledon",
+      "surface": "Grass",
+      "round": "F",
+      "winner": "Jannik Sinner",
+      "loser": "Carlos Alcaraz",
+      "winner_rank": 1,
+      "loser_rank": 2,
+      "score": "4-6 6-4 6-4 6-4",
+      "predicted_winner": "Carlos Alcaraz",
+      "predicted_prob": 0.5484,
+      "correct": false
+    },
+    {
+      "date": "20250825",
+      "tournament": "Us Open",
+      "surface": "Hard",
+      "round": "F",
+      "winner": "Carlos Alcaraz",
+      "loser": "Jannik Sinner",
+      "winner_rank": 2,
+      "loser_rank": 1,
+      "score": "6-2 3-6 6-1 6-4",
+      "predicted_winner": "Jannik Sinner",
+      "predicted_prob": 0.5807,
+      "correct": false
+    },
+    {
+      "date": "20260119",
+      "tournament": "Australian Open",
+      "surface": "Hard",
+      "round": "F",
+      "winner": "Carlos Alcaraz",
+      "loser": "Novak Djokovic",
+      "winner_rank": 1,
+      "loser_rank": 4,
+      "score": "2-6 6-2 6-3 7-5",
+      "predicted_winner": "Carlos Alcaraz",
+      "predicted_prob": 0.7462,
+      "correct": true
+    },
+    {
+      "date": "20260525",
+      "tournament": "Roland Garros",
+      "surface": "Clay",
+      "round": "F",
+      "winner": "Alexander Zverev",
+      "loser": "Flavio Cobolli",
+      "winner_rank": 3,
+      "loser_rank": 14,
+      "score": "6-1 4-6 6-4 6-7(5) 6-1",
+      "predicted_winner": "Alexander Zverev",
+      "predicted_prob": 0.7888,
+      "correct": true
+    }
+  ]
+}
