@@ -119,7 +119,7 @@ def safe_ratio(num: float, den: float) -> float | None:
     return float(num / den)
 
 
-def build_features(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
+def build_features(df: pd.DataFrame, seed: int = 42) -> tuple[pd.DataFrame, dict]:
     """Construct strictly pre-match features in chronological order."""
     rng = np.random.default_rng(seed)
 
@@ -143,6 +143,7 @@ def build_features(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
     h2h_wins: dict[tuple[int, int], int] = defaultdict(int)
     tourney_matches: dict[tuple[str, int], int] = defaultdict(int)
     match_dates: dict[int, deque] = defaultdict(lambda: deque(maxlen=40))
+    player_meta: dict[int, dict] = {}
 
     rows = []
 
@@ -322,7 +323,82 @@ def build_features(df: pd.DataFrame, seed: int = 42) -> pd.DataFrame:
         update_serve(l_id, row.l_ace, row.l_df, row.l_svpt, row.l_1stIn, row.l_1stWon, row.l_2ndWon,
                      row.l_bpSaved, row.l_bpFaced, row.w_svpt, row.w_1stWon, row.w_2ndWon)
 
-    return pd.DataFrame(rows)
+        player_meta[w_id] = {
+            "id": w_id,
+            "name": str(row.winner_name),
+            "ioc": str(row.winner_ioc) if pd.notna(row.winner_ioc) else "",
+            "rank": int(w_snap["rank"]),
+            "rank_pts": int(w_snap["rank_pts"]),
+            "age": None if np.isnan(w_snap["age"]) else round(float(w_snap["age"]), 1),
+            "ht": None if np.isnan(w_snap["ht"]) else int(round(float(w_snap["ht"]))),
+            "hand": w_snap["hand"],
+            "last_season": int(row.season),
+        }
+        player_meta[l_id] = {
+            "id": l_id,
+            "name": str(row.loser_name),
+            "ioc": str(row.loser_ioc) if pd.notna(row.loser_ioc) else "",
+            "rank": int(l_snap["rank"]),
+            "rank_pts": int(l_snap["rank_pts"]),
+            "age": None if np.isnan(l_snap["age"]) else round(float(l_snap["age"]), 1),
+            "ht": None if np.isnan(l_snap["ht"]) else int(round(float(l_snap["ht"]))),
+            "hand": l_snap["hand"],
+            "last_season": int(row.season),
+        }
+
+    # Build active player snapshot list (top 220 players active in 2024-2026)
+    active_ids = [
+        pid for pid, meta in player_meta.items()
+        if meta["last_season"] >= 2024 and matches_played[pid] >= 5
+    ]
+    active_ids.sort(key=lambda pid: (player_meta[pid]["rank"], -elo_overall[pid]))
+    selected_ids = active_ids[:220]
+    selected_set = set(selected_ids)
+
+    latest_players = []
+    for pid in selected_ids:
+        meta = player_meta[pid]
+        n_tot = matches_played[pid]
+        career_wr = (wins_all[pid] + 3.0 * PRIOR_WIN_RATE) / (n_tot + 6.0)
+        latest_players.append({
+            **meta,
+            "matches_played": int(n_tot),
+            "wins": int(wins_all[pid]),
+            "elo": round(float(elo_overall[pid]), 1),
+            "surf_elo": {
+                s: round(float(elo_surface[(pid, s)]), 1)
+                for s in ("Hard", "Clay", "Grass")
+            },
+            "career_wr": round(float(career_wr), 4),
+            "wr_10": round(float(smoothed_mean(recent_wins_10[pid], PRIOR_WIN_RATE, 2.5)), 4),
+            "wr_25": round(float(smoothed_mean(recent_wins_25[pid], PRIOR_WIN_RATE, 4.0)), 4),
+            "surf_wr_15": {
+                s: round(float(smoothed_mean(surface_wins_15[(pid, s)], PRIOR_WIN_RATE, 3.0)), 4)
+                for s in ("Hard", "Clay", "Grass")
+            },
+            "ace_rate": round(float(smoothed_mean(ace_hist[pid], PRIOR_ACE_RATE, 3.0)), 4),
+            "df_rate": round(float(smoothed_mean(df_hist[pid], PRIOR_DF_RATE, 3.0)), 4),
+            "first_in": round(float(smoothed_mean(first_in_hist[pid], PRIOR_1ST_IN, 3.0)), 4),
+            "first_won": round(float(smoothed_mean(first_won_hist[pid], PRIOR_1ST_WON, 3.0)), 4),
+            "second_won": round(float(smoothed_mean(second_won_hist[pid], PRIOR_2ND_WON, 3.0)), 4),
+            "bp_saved": round(float(smoothed_mean(bp_saved_hist[pid], PRIOR_BP_SAVED, 3.0)), 4),
+            "ret_won": round(float(smoothed_mean(ret_won_hist[pid], PRIOR_RET_WON, 3.0)), 4),
+        })
+
+    h2h_dict: dict[str, list[int]] = {}
+    for (p1, p2), w1 in h2h_wins.items():
+        if p1 in selected_set and p2 in selected_set and p1 < p2:
+            w2 = h2h_wins.get((p2, p1), 0)
+            if w1 + w2 > 0:
+                h2h_dict[f"{p1}_{p2}"] = [int(w1), int(w2)]
+        elif p1 in selected_set and p2 in selected_set and p2 < p1:
+            key = f"{p2}_{p1}"
+            if key not in h2h_dict:
+                w2 = h2h_wins.get((p2, p1), 0)
+                if w1 + w2 > 0:
+                    h2h_dict[key] = [int(w2), int(w1)]
+
+    return pd.DataFrame(rows), {"players": latest_players, "h2h": h2h_dict}
 
 
 FEATURE_COLS = [
@@ -510,7 +586,7 @@ def main():
     FIGURES_DIR.mkdir(parents=True, exist_ok=True)
 
     df, data_summary = load_matches(range(2018, 2027))
-    feat_df = build_features(df, seed=42)
+    feat_df, predictor_state = build_features(df, seed=42)
     eda_stats = generate_eda_figures(feat_df)
 
     # Temporal split: 2018 = warm-up, 2019-2023 = train, 2024 = validation, 2025-2026 = holdout test
@@ -853,6 +929,34 @@ def main():
 
     with open(RESULTS_DIR / "metrics.json", "w", encoding="utf-8") as f:
         json.dump(output_payload, f, indent=2)
+
+    # Export exact trained Logistic Regression model + active player snapshots for CLI & Web UI
+    lr_imp = lr_final.named_steps["imp"]
+    lr_scaler = lr_final.named_steps["scaler"]
+    lr_clf = lr_final.named_steps["clf"]
+    predictor_payload = {
+        "model": {
+            "name": f"Logistic Regression (C={best_c})",
+            "feature_cols": FEATURE_COLS,
+            "feature_labels": [FEATURE_LABELS[c] for c in FEATURE_COLS],
+            "medians": [round(float(v), 6) for v in lr_imp.statistics_],
+            "scaler_mean": [round(float(v), 6) for v in lr_scaler.mean_],
+            "scaler_scale": [round(float(v), 6) for v in lr_scaler.scale_],
+            "coef": [round(float(v), 6) for v in lr_clf.coef_[0]],
+            "intercept": round(float(lr_clf.intercept_[0]), 6),
+        },
+        "players": predictor_state["players"],
+        "h2h": predictor_state["h2h"],
+    }
+    with open(RESULTS_DIR / "predictor_data.json", "w", encoding="utf-8") as f:
+        json.dump(predictor_payload, f, indent=2)
+
+    js_dir = PROJECT_ROOT / "assets" / "js"
+    js_dir.mkdir(parents=True, exist_ok=True)
+    with open(js_dir / "predictor_data.js", "w", encoding="utf-8") as f:
+        f.write("window.TENNIS_PREDICTOR_DATA = ")
+        json.dump(predictor_payload, f, separators=(",", ":"))
+        f.write(";\n")
 
     print("Pipeline complete! Best model:", best_model_name)
     for m, res in models_results.items():
