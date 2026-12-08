@@ -12,7 +12,7 @@
 
 | Name | Role | GitHub / Contact |
 | :--- | :--- | :--- |
-| Member 1 Dylan GIAU | Data Pipeline & Feature Engineering | [@Popi689](https://github.com/Popi689) |
+| Member 1 Dylan GIAU | Data Pipeline & Feature Engineering | dylangiau@gmail.com |
 | Member 2 Nicolas Soubeyran | Modeling, Evaluation & Blog Site | nicolas.soubeyran@edu.ece.fr |
 
 ---
