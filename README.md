@@ -12,8 +12,8 @@
 
 | Name | Role | GitHub / Contact |
 | :--- | :--- | :--- |
-|Dylan GIAU | Data Pipeline & Feature Engineering | [@Popi689](https://github.com/Popi689) |
-| Nicolas SOUBEYRAN | Modeling, Evaluation & Blog Site | nicolas.soubeyran@orange.fr |
+| Member 1 *(Update Name)* | Data Pipeline & Feature Engineering | [@Popi689](https://github.com/Popi689) |
+| Member 2 *(Update Name)* | Modeling, Evaluation & Blog Site | *Update email / handle* |
 
 ---
 
@@ -137,18 +137,22 @@ For every match, the actual winner is assigned to **Player A** (`target = 1`) or
 
 ```text
 Predicting-Tennis-Match-Outcomes-Using-Machine-Learning/
-├── index.html               # GitHub Pages blog site
+├── index.html               # GitHub Pages blog site + Live Matchup Predictor UI
 ├── README.md                # Project report & documentation
 ├── requirements.txt         # Python dependencies
 ├── assets/
-│   ├── css/style.css        # Blog styling (light/dark theme, responsive layout)
-│   ├── js/main.js           # Interactive split toggle, TOC scrollspy & lightbox
+│   ├── css/style.css        # Blog & predictor styling (light/dark theme)
+│   ├── js/
+│   │   ├── main.js          # Interactive predictor, split toggle, TOC & lightbox
+│   │   └── predictor_data.js# Exported LR model weights & active player stats
 │   └── figures/             # Generated EDA & evaluation charts (PNG)
 ├── data/                    # ATP singles match CSVs (2018-2026)
 ├── results/
-│   └── metrics.json         # Exported validation/test metrics & case studies
+│   ├── metrics.json         # Exported validation/test metrics & case studies
+│   └── predictor_data.json  # JSON model & player snapshots for CLI predictor
 └── src/
-    └── run_pipeline.py      # End-to-end leakage-free feature & ML pipeline
+    ├── run_pipeline.py      # End-to-end leakage-free feature & ML pipeline
+    └── predict_match.py     # Interactive CLI predictor for specific matchups
 ```
 
 ### Run Locally
@@ -156,4 +160,5 @@ Predicting-Tennis-Match-Outcomes-Using-Machine-Learning/
 ```bash
 pip install -r requirements.txt
 python src/run_pipeline.py
+python src/predict_match.py "Jannik Sinner" "Novak Djokovic" --surface Hard --best-of 5 --tier G
 ```

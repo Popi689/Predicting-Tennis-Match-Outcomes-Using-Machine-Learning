@@ -20,12 +20,12 @@
         <span>Tennis Match ML Blog</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#predictor">Live Predictor</a>
         <a href="#introduction">Introduction</a>
         <a href="#dataset">Dataset &amp; EDA</a>
         <a href="#methodology">Methodology</a>
         <a href="#evaluation">Evaluation</a>
         <a href="#case-studies">Case Studies</a>
-        <a href="#conclusion">Conclusion</a>
       </nav>
       <div class="nav-actions">
         <button id="themeToggle" class="btn-ghost" type="button">Dark Mode</button>
@@ -76,6 +76,7 @@
       <div class="toc-title">On This Page</div>
       <ul class="toc-list">
         <li><a href="#team">Team &amp; Project Info</a></li>
+        <li><a href="#predictor">Live AI Match Predictor</a></li>
         <li><a href="#introduction">I. Introduction</a></li>
         <li><a href="#dataset">II. Dataset &amp; EDA</a></li>
         <li><a href="#methodology">III. Methodology</a></li>
@@ -91,18 +92,117 @@
         <span class="section-tag">Project Metadata</span>
         <h2>Team &amp; Repository Overview</h2>
         <p>
-          This research blog documents an end-to-end, reproducible machine learning pipeline for forecasting men's professional singles tennis matches prior to first serve. 
+          This research blog documents an end-to-end, reproducible machine learning pipeline for forecasting men's professional singles tennis matches prior to first serve. Replace the placeholder member entries below with your team's details before final submission.
+        </p>
         <div class="team-grid">
           <div class="team-card">
-            <div class="team-name">Dylan GIAU</div>
+            <div class="team-name">Member 1 (Update Name)</div>
             <div class="team-role">Data Pipeline &amp; Feature Engineering</div>
-            <div class="team-meta">GitHub: @Popi689</div>
+            <div class="team-meta">GitHub: @Popi689 · Course / Dept Placeholder</div>
           </div>
           <div class="team-card">
-            <div class="team-name">Nicolas SOUBEYRAN</div>
+            <div class="team-name">Member 2 (Update Name)</div>
             <div class="team-role">Modeling, Calibration &amp; Blog</div>
-            <div class="team-meta">nicolas.soubeyran@orange.fr</div>
+            <div class="team-meta">Department / Email Placeholder</div>
           </div>
+        </div>
+      </section>
+
+      <!-- Interactive AI Matchup Predictor -->
+      <section class="section-card" id="predictor">
+        <span class="section-tag">Interactive AI Demo</span>
+        <h2>Live Matchup Predictor &amp; Head-to-Head Explorer</h2>
+        <p>
+          Select any two active ATP players from our 2018–2026 dataset (top 220 ranked tour players) and adjust court surface, match format, and tournament tier. Predictions run directly in your browser using the exact trained <strong>Logistic Regression (C=0.01)</strong> scaler, median imputer, and feature weights exported by <code>src/run_pipeline.py</code>.
+        </p>
+
+        <div class="preset-row">
+          <span class="preset-label">Quick Matchups:</span>
+          <button type="button" class="preset-btn" data-preset-a="Jannik Sinner" data-preset-b="Novak Djokovic" data-surface="Hard" data-bestof="5" data-tier="G">Sinner vs. Djokovic (Hard Slam)</button>
+          <button type="button" class="preset-btn" data-preset-a="Carlos Alcaraz" data-preset-b="Jannik Sinner" data-surface="Clay" data-bestof="5" data-tier="G">Alcaraz vs. Sinner (Clay Slam)</button>
+          <button type="button" class="preset-btn" data-preset-a="Novak Djokovic" data-preset-b="Carlos Alcaraz" data-surface="Grass" data-bestof="5" data-tier="G">Djokovic vs. Alcaraz (Grass Slam)</button>
+          <button type="button" class="preset-btn" data-preset-a="Alexander Zverev" data-preset-b="Taylor Fritz" data-surface="Hard" data-bestof="3" data-tier="M">Zverev vs. Fritz (Hard Masters)</button>
+        </div>
+
+        <div class="predictor-controls">
+          <div class="player-picker">
+            <label for="searchPlayerA">Player A</label>
+            <input type="text" id="searchPlayerA" class="player-search" placeholder="Filter Player A by name..." autocomplete="off" />
+            <select id="selectPlayerA" class="player-select" aria-label="Select Player A"></select>
+          </div>
+          <button type="button" id="swapPlayersBtn" class="swap-btn" title="Swap Player A and Player B" aria-label="Swap Player A and Player B">&#8644;</button>
+          <div class="player-picker">
+            <label for="searchPlayerB">Player B</label>
+            <input type="text" id="searchPlayerB" class="player-search" placeholder="Filter Player B by name..." autocomplete="off" />
+            <select id="selectPlayerB" class="player-select" aria-label="Select Player B"></select>
+          </div>
+        </div>
+
+        <div class="context-controls">
+          <div class="context-group">
+            <label for="selectSurface">Court Surface</label>
+            <select id="selectSurface" class="context-select">
+              <option value="Hard" selected>Hard</option>
+              <option value="Clay">Clay</option>
+              <option value="Grass">Grass</option>
+            </select>
+          </div>
+          <div class="context-group">
+            <label for="selectBestOf">Match Format</label>
+            <select id="selectBestOf" class="context-select">
+              <option value="5" selected>Best-of-5 (Grand Slam)</option>
+              <option value="3">Best-of-3 (Tour / Masters)</option>
+            </select>
+          </div>
+          <div class="context-group">
+            <label for="selectTier">Tournament Tier</label>
+            <select id="selectTier" class="context-select">
+              <option value="G" selected>Grand Slam</option>
+              <option value="M">Masters 1000</option>
+              <option value="A">ATP 250 / 500</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="prediction-result" id="predictionResult">
+          <div class="matchup-banner">
+            <div class="matchup-player">
+              <span class="matchup-name" id="nameA">—</span>
+              <span class="matchup-meta" id="metaA">—</span>
+            </div>
+            <div class="h2h-pill" id="h2hPill">2018–2026 H2H: —</div>
+            <div class="matchup-player right">
+              <span class="matchup-name" id="nameB">—</span>
+              <span class="matchup-meta" id="metaB">—</span>
+            </div>
+          </div>
+
+          <div class="prob-bar-wrap" aria-hidden="true">
+            <div class="prob-bar-a" id="probBarA" style="width: 50%;"></div>
+          </div>
+          <div class="prob-labels">
+            <span class="prob-a-text" id="probTextA">50.0%</span>
+            <span class="prob-b-text" id="probTextB">50.0%</span>
+          </div>
+          <div class="pred-summary" id="predSummary">Select two different players to compute pre-match win probabilities.</div>
+
+          <div style="margin-top:0.95rem; font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; color:var(--text-muted);">
+            Top Log-Odds Drivers (+ favors Player A, − favors Player B)
+          </div>
+          <div class="drivers-grid" id="driversGrid"></div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Pre-Match Metric</th>
+                <th id="thPlayerA">Player A</th>
+                <th id="thPlayerB">Player B</th>
+              </tr>
+            </thead>
+            <tbody id="compareTableBody"></tbody>
+          </table>
         </div>
       </section>
 
@@ -423,6 +523,7 @@ python src/run_pipeline.py</code></pre>
     </div>
   </div>
 
+  <script src="assets/js/predictor_data.js"></script>
   <script src="assets/js/main.js"></script>
 </body>
 </html>
